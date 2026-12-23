@@ -11,8 +11,8 @@
    ========================================================================== */
 
 window.CC_CONFIG = {
-  supabaseUrl: 'YOUR_SUPABASE_URL',
-  supabaseAnonKey: 'YOUR_SUPABASE_ANON_KEY',
+  supabaseUrl: 'https://ujkbwzvixixqqspisjem.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVqa2J3enZpeGl4cXFzcGlzamVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDIzMjYsImV4cCI6MjExMzYxODMyNn0.3Dsmz7UbkH6LHOZxrtz8QHHdAau0lbjzoKbTfxI7ua0',
   appName: 'CollegeConnect',
   redirectUrl: window.location.origin + window.location.pathname
 };
