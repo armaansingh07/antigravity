@@ -1,0 +1,181 @@
+/* ==========================================================================
+   CollegeConnect — Motion Choreography & Accessibility
+   Easing: cubic-bezier(0.22, 1, 0.36, 1)
+   ========================================================================== */
+
+/* ── Hero Page Entrance (blur-to-sharp + translateY + stagger) ── */
+.enter {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(7px);
+  animation: heroEnter var(--dur-enter) var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--stagger, 0) * 90ms + 60ms);
+}
+
+.enter--scale {
+  transform: translateY(12px) scale(0.94);
+}
+
+@keyframes heroEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* ── Scroll-Triggered Reveals (IntersectionObserver) ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  filter: blur(4px);
+  transition:
+    opacity 680ms var(--ease-out-expo),
+    transform 680ms var(--ease-out-expo),
+    filter 680ms var(--ease-out-expo);
+  transition-delay: var(--delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* ── Ambient Floating Orbs ── */
+@keyframes driftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(38px, 28px, 0) scale(1.06); }
+}
+
+@keyframes driftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-34px, 32px, 0) scale(0.95); }
+}
+
+@keyframes driftC {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -24px, 0) scale(1.05); }
+}
+
+.orb--indigo { animation: driftA 18s ease-in-out infinite; }
+.orb--magenta { animation: driftB 22s ease-in-out infinite; }
+.orb--teal { animation: driftC 20s ease-in-out infinite; }
+
+/* ── Live Pulse Dot ── */
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.72); }
+  70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+/* ── Like Heart Pop ── */
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.38); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.is-popping svg {
+  animation: heartPop 380ms var(--ease-spring);
+}
+
+/* ── New Chat Message Entrance ── */
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chat-msg--new {
+  animation: msgIn 340ms var(--ease-out-expo);
+}
+
+/* ── Card Feed Entrance ── */
+@keyframes cardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.event-card-anim {
+  animation: cardFadeUp 360ms var(--ease-out-expo) both;
+}
+
+/* ── Toast Keyframes ── */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(22px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateX(24px) scale(0.94);
+  }
+}
+
+/* ── Subtle Floating Phone Showcase Idle Motion ── */
+@keyframes floatPhone {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.phone-slot:not(:hover) .phone-frame {
+  animation: floatPhone 6.5s ease-in-out infinite;
+  animation-delay: calc(var(--idx, 0) * 0.7s);
+}
+
+/* ── Respect Reduced Motion (OS & User Preference) ── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .enter,
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .orb,
+  .pulse-dot,
+  .phone-slot .phone-frame,
+  .chat-msg--new,
+  .event-card-anim {
+    animation: none !important;
+  }
+}
+
+html[data-motion="reduced"] .orb,
+html[data-motion="reduced"] .pulse-dot,
+html[data-motion="reduced"] .phone-slot .phone-frame,
+html[data-motion="reduced"] .enter,
+html[data-motion="reduced"] .reveal {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}

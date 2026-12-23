@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>CollegeConnect — Campus Events, Notices &amp; Anonymous Chat</title>
+  <meta name="description" content="Find your next campus moment. Colour-coded events, academic notices, and real-time anonymous campus chat for JNTUH, CBIT, and St. Anne's College." />
+  <meta name="theme-color" content="#7c6bf5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CollegeConnect" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Modular Design System & Styles -->
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/animations.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Ambient Atmospheric Lighting -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="orb orb--indigo" data-parallax="0.06"></div>
+    <div class="orb orb--magenta" data-parallax="-0.05"></div>
+    <div class="orb orb--teal" data-parallax="0.04"></div>
+  </div>
+
+  <!-- Offline Status Pill -->
+  <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite">
+    Offline mode — changes are saved locally
+  </div>
+
+  <!-- Top Glass Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#top" class="brand-wordmark brand-link" aria-label="CollegeConnect home">
+        <span class="brand-mark" aria-hidden="true">CC</span>
+        <span>College<span class="accent">Connect</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#showcase" class="nav-link is-active">Preview</a>
+        <a href="#explorer" class="nav-link">Live Campus</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#install" class="nav-link">Install</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="search-trigger" id="openSearchBtn" aria-label="Open quick search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Search campus…</span>
+          <span class="kbd">⌘K</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="motionToggleBtn" aria-label="Toggle reduced motion" title="Toggle motion effects">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v3"/><path d="M12 18v3"/><path d="m4.93 4.93 2.12 2.12"/><path d="m16.95 16.95 2.12 2.12"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="m4.93 19.07 2.12-2.12"/><path d="m16.95 7.05 2.12-2.12"/>
+          </svg>
+        </button>
+
+        <button type="button" class="auth-nav-btn" id="openAuthBtn" aria-label="Sign in or open account">
+          <span class="auth-avatar" id="navAuthAvatar" aria-hidden="true">?</span>
+          <span id="navAuthLabel">Sign in</span>
+        </button>
+
+        <button type="button" class="btn btn--primary btn--sm" data-open-apk>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon-bounce">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download APK</span>
+        </button>
+
+        <button type="button" class="menu-btn" id="openDrawerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ── HERO ── -->
+    <section class="hero" id="top">
+      <div class="container hero-inner">
+        <div class="badge enter enter--scale" style="--stagger: 0;">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Live across 54 Hyderabad Colleges &amp; Universities</span>
+        </div>
+
+        <h1 class="hero-title gradient-text enter" style="--stagger: 1;">
+          Find your next<br />campus moment.
+        </h1>
+
+        <p class="hero-subtitle enter" style="--stagger: 2;">
+          Every fest, hackathon, exam schedule, guest lecture, and anonymous campus thread — beautifully colour-coded inside one fast, native-feeling app.
+        </p>
+
+        <div class="hero-cta-group enter" style="--stagger: 3;">
+          <button type="button" class="btn btn--primary btn--lg" data-open-apk>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon-bounce">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Download for Android</span>
+          </button>
+
+          <a href="#explorer" class="btn btn--glass btn--lg">
+            <span>Try Live Web App</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon-shift">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+        </div>
+
+        <div class="hero-stats enter" style="--stagger: 4;">
+          <div class="stat-tile">
+            <div class="stat-value" id="statColleges" data-count="54">0</div>
+            <div class="stat-label">Hyderabad Colleges</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value" id="statEvents" data-count="15">0</div>
+            <div class="stat-label">Live Events</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value" data-count="60" data-suffix=" MB">0</div>
+            <div class="stat-label">Android APK</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SEE IT IN ACTION (4 Interactive 3D Phone Mockups from Screenshot) ── -->
+    <section class="section" id="showcase">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="badge">Interactive Preview</span>
+          <h2 class="section-title">See it in action</h2>
+          <p class="section-subtitle">The app, straight from campus. Hover, tilt, or tap any screen to jump straight into its live web view.</p>
+        </div>
+
+        <div class="showcase-wrap reveal" style="--delay: 80ms;">
+          <div class="phones-track" id="phonesTrack">
+            <!-- Phone 1: HOME — DISCOVER COLLEGES -->
+            <div class="phone-slot is-focused" style="--idx: 0;" data-tilt data-screen-action="explorer" role="button" tabindex="0" aria-label="Open Discover Colleges in live explorer">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-notch" aria-hidden="true"></div>
+                  <div class="phone-top">
+                    <div class="phone-top-row">
+                      <span>COLLEGECONNECT</span>
+                      <span class="phone-menu-dot" aria-hidden="true">≡</span>
+                    </div>
+                    <div class="phone-h">Find your next<br />campus moment.</div>
+                  </div>
+                  <div class="phone-body">
+                    <div class="phone-search">
+                      <span>Search colleges…</span>
+                      <span aria-hidden="true">⌕</span>
+                    </div>
+                    <div>
+                      <div class="phone-section-kicker">Discover</div>
+                      <div class="phone-section-title">Your colleges</div>
+                    </div>
+                    <div class="mini-college mini-college--jntuh">
+                      <div>
+                        <small>Campus 01</small>
+                        <strong>JNTUH</strong>
+                        <span class="explore">Explore events →</span>
+                      </div>
+                      <div class="mini-cc">CC</div>
+                    </div>
+                    <div class="mini-college mini-college--cbit">
+                      <div>
+                        <small>Campus 02</small>
+                        <strong>CBIT</strong>
+                        <span class="explore">Explore events →</span>
+                      </div>
+                      <div class="mini-cc">CC</div>
+                    </div>
+                    <div class="mini-college mini-college--stannes">
+                      <div>
+                        <small>Campus 03</small>
+                        <strong>ST. ANNE’S COLLEGE</strong>
+                        <span class="explore">Explore events →</span>
+                      </div>
+                      <div class="mini-cc">CC</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="phone-caption">Home — Discover Colleges</span>
+            </div>
+
+            <!-- Phone 2: COLLEGE — EVENT FEED -->
+            <div class="phone-slot" style="--idx: 1;" data-tilt data-screen-action="college:jntuh" role="button" tabindex="0" aria-label="Open JNTUH Event Feed">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-notch" aria-hidden="true"></div>
+                  <div class="phone-top phone-top--compact">
+                    <div class="phone-top-row">
+                      <span>← College</span>
+                      <span>JNTUH</span>
+                    </div>
+                    <div class="mini-quick-grid">
+                      <div class="mini-quick">Campus<br />chat</div>
+                      <div class="mini-quick">About<br />campus</div>
+                      <div class="mini-quick mini-quick--warm">+ Post<br />event</div>
+                    </div>
+                    <div style="margin-top:9px;">
+                      <div class="phone-section-kicker" style="color:rgba(255,255,255,0.7);">College Connect</div>
+                      <div class="phone-h" style="font-size:17px;">JNTUH</div>
+                      <div class="phone-sub">Hyderabad</div>
+                    </div>
+                  </div>
+                  <div class="phone-body">
+                    <div class="mini-btn-row">
+                      <div class="mini-pill-btn">◎ Campus Location</div>
+                      <div class="mini-pill-btn mini-pill-btn--primary">Post Event</div>
+                    </div>
+                    <div>
+                      <div class="phone-section-title">Happening now</div>
+                      <div style="font-size:7.5px;color:#7c789c;">Events currently live at JNTUH</div>
+                    </div>
+                    <div class="mini-event mini-event--purple">
+                      <span class="tag">Club Activity</span>
+                      <strong>IEEE Tech Symposium: Innovations in AI</strong>
+                      <p>10:30 AM · Auditorium · Exploring the future of AI</p>
+                      <span class="mini-like">♥ 11</span>
+                    </div>
+                    <div class="mini-event mini-event--blue">
+                      <span class="tag">Exam</span>
+                      <strong>Examination Schedule PDF</strong>
+                      <p>Mid-term dates published for all semesters</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="phone-caption">College — Event Feed</span>
+            </div>
+
+            <!-- Phone 3: CAMPUS CHAT — ANONYMOUS -->
+            <div class="phone-slot" style="--idx: 2;" data-tilt data-screen-action="chat" role="button" tabindex="0" aria-label="Open Anonymous Campus Chat">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-notch" aria-hidden="true"></div>
+                  <div class="phone-top phone-top--compact">
+                    <div class="phone-top-row">
+                      <span>← Campus chat</span>
+                      <span>Live</span>
+                    </div>
+                    <div class="phone-h" style="font-size:14px;">Campus chat</div>
+                    <div class="phone-sub">Ask questions, share answers, report lost items, and help your campus.</div>
+                  </div>
+                  <div class="phone-body" style="gap:6px;">
+                    <div class="mini-msg">
+                      <strong>Anonymous</strong>
+                      <p>The Campus Cultural Fest dates have been finalized for next month! #Virasa2026</p>
+                      <time>10:24 AM</time>
+                    </div>
+                    <div class="mini-msg">
+                      <strong>Anonymous</strong>
+                      <p>Anyone found a blue backpack with an Apple logo near the food court? Crucial for my project.</p>
+                      <time>10:36 AM</time>
+                    </div>
+                    <div class="mini-msg">
+                      <strong>Anonymous</strong>
+                      <p>Heads up: free shuttle from main gate runs extended hours for Hackathon weekend.</p>
+                      <time>11:02 AM</time>
+                    </div>
+                    <div class="mini-msg">
+                      <strong>Anonymous</strong>
+                      <p>Research seminar on quantum materials moved to Seminar Hall B.</p>
+                      <time>11:18 AM</time>
+                    </div>
+                    <div class="mini-chat-input">
+                      <span class="box">Ask or share something…</span>
+                      <span class="send">Send</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="phone-caption">Campus Chat — Anonymous</span>
+            </div>
+
+            <!-- Phone 4: EVENTS — COLOUR-CODED -->
+            <div class="phone-slot" style="--idx: 3;" data-tilt data-screen-action="events" role="button" tabindex="0" aria-label="Open Colour-Coded Events Feed">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-notch" aria-hidden="true"></div>
+                  <div class="phone-top phone-top--compact" style="padding-bottom:8px;">
+                    <div class="phone-top-row" style="margin-bottom:2px;">
+                      <span>← College</span>
+                      <span>Events</span>
+                    </div>
+                  </div>
+                  <div class="phone-body" style="gap:7px;">
+                    <div class="mini-event mini-event--blue">
+                      <span class="tag">Academic Notice</span>
+                      <strong>Semester Examination Schedule</strong>
+                      <p>Timetable for upcoming semester exams is now live on the portal.</p>
+                      <span class="mini-like">♥ 7</span>
+                    </div>
+                    <div class="mini-event mini-event--red">
+                      <span class="tag">Guest Lecture</span>
+                      <strong>Innovations in STEM</strong>
+                      <p>Dr. Jaya Sharma on the future of AI in Education · Auditorium.</p>
+                      <span class="mini-like">♥ 9</span>
+                    </div>
+                    <div>
+                      <div class="phone-section-title">Upcoming events</div>
+                      <div style="font-size:7.5px;color:#7c789c;">Save the dates and explore what’s next</div>
+                    </div>
+                    <div class="mini-event mini-event--purple">
+                      <span class="tag">Career Fair</span>
+                      <strong>Annual Campus Recruitment Drive</strong>
+                      <p>Top companies visiting for placement briefings starting Friday.</p>
+                      <span class="mini-like">♥ 14</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="phone-caption">Events — Colour-Coded</span>
+            </div>
+          </div>
+
+          <div class="showcase-dots" id="showcaseDots" aria-hidden="true">
+            <button type="button" class="showcase-dot is-active" data-slide="0"></button>
+            <button type="button" class="showcase-dot" data-slide="1"></button>
+            <button type="button" class="showcase-dot" data-slide="2"></button>
+            <button type="button" class="showcase-dot" data-slide="3"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── INTERACTIVE LIVE WEB APP EXPLORER ── -->
+    <section class="section section--compact" id="explorer">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="badge">Live Web Experience</span>
+          <h2 class="section-title">Explore campus right now</h2>
+          <p class="section-subtitle">Switch colleges, filter colour-coded events, like &amp; RSVP, post a new notice, or message the live anonymous campus chat — saved locally in your browser.</p>
+        </div>
+
+        <div class="explorer-shell reveal" style="--delay: 90ms;">
+          <!-- Dynamic Campus Header -->
+          <div class="explorer-topbar" id="explorerTopbar">
+            <div class="explorer-campus-meta">
+              <div class="campus-badge-circle" id="activeCampusCode">CC</div>
+              <div>
+                <small>College Connect · Active Campus</small>
+                <h3 id="activeCampusName">JNTUH</h3>
+              </div>
+            </div>
+            <div class="explorer-top-actions">
+              <button type="button" class="btn btn--glass btn--sm" id="viewSavedBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Saved (<span id="savedCount">0</span>)</span>
+              </button>
+              <button type="button" class="btn btn--primary btn--sm" id="openPostEventBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Post Event</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="explorer-body">
+            <!-- Hyderabad Colleges Directory (54 Campuses) -->
+            <div class="directory-toolbar">
+              <div class="feed-search-row">
+                <div class="search-input-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                  </svg>
+                  <input type="search" id="collegeSearch" class="input" placeholder="Search 54 Hyderabad colleges (JNTUH, CBIT, IIIT, Osmania, VNR, NALSAR…)" aria-label="Search Hyderabad colleges" />
+                </div>
+                <button type="button" class="btn btn--glass btn--sm" id="toggleAllCollegesBtn" style="min-height:44px;">Expand Grid</button>
+              </div>
+              <div class="filter-chips" id="collegeTypeChips" role="group" aria-label="Filter colleges by type"></div>
+              <div class="directory-meta">
+                <span id="collegeCountText">Showing 54 Hyderabad campuses</span>
+                <span>Tap any college to switch theme, events &amp; chat</span>
+              </div>
+            </div>
+            <div class="college-pills" id="collegeSwitcher" role="tablist" aria-label="Select Hyderabad campus"></div>
+
+            <!-- Events Feed + Anonymous Chat Split -->
+            <div class="explorer-grid">
+              <!-- Event Feed -->
+              <div id="events-panel">
+                <div class="feed-toolbar">
+                  <div class="feed-search-row">
+                    <div class="search-input-wrap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                      </svg>
+                      <input type="search" id="eventSearch" class="input" placeholder="Search events, notices, venues…" aria-label="Search campus events" />
+                    </div>
+                    <select id="eventSort" class="select" style="width:auto;min-width:148px;" aria-label="Sort events">
+                      <option value="trending">Sort: Trending</option>
+                      <option value="likes">Sort: Most Liked</option>
+                      <option value="newest">Sort: Newest</option>
+                    </select>
+                  </div>
+                  <div class="filter-chips" id="categoryChips" role="group" aria-label="Filter by category"></div>
+                </div>
+
+                <div class="events-list" id="eventsList" aria-live="polite"></div>
+              </div>
+
+              <!-- Live Anonymous Campus Chat -->
+              <aside class="chat-panel" id="chat-panel" aria-label="Anonymous campus chat">
+                <div class="chat-header">
+                  <div>
+                    <h4><span class="pulse-dot" aria-hidden="true"></span> Campus chat</h4>
+                    <p id="chatSubtitle">Anonymous feed for JNTUH — helpful, instant, moderated.</p>
+                  </div>
+                  <span class="kbd mono" id="chatCountBadge">0 msgs</span>
+                </div>
+
+                <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+                <div class="chat-quick-tags" id="chatQuickTags">
+                  <button type="button" class="tag-chip" data-tag="#Virasa2026">#Virasa2026</button>
+                  <button type="button" class="tag-chip" data-tag="#LostAndFound">#LostAndFound</button>
+                  <button type="button" class="tag-chip" data-tag="#Hackathon">#Hackathon</button>
+                  <button type="button" class="tag-chip" data-tag="#Exams">#Exams</button>
+                </div>
+
+                <div class="chat-anon-row">
+                  <label><input type="checkbox" id="chatAnonToggle" checked /> Post anonymously</label>
+                  <span id="chatSenderLabel">Posting as Anonymous</span>
+                </div>
+
+                <form class="chat-composer" id="chatForm" novalidate>
+                  <label for="chatInput" class="sr-only">Write an anonymous message</label>
+                  <input type="text" id="chatInput" class="input" maxlength="240" placeholder="Ask or share something anonymously…" autocomplete="off" />
+                  <button type="submit" class="btn btn--primary btn--sm" aria-label="Send message">Send</button>
+                </form>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CORE FEATURES ── -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="badge">Engineered for Campus Life</span>
+          <h2 class="section-title">Everything students actually need</h2>
+          <p class="section-subtitle">No cluttered WhatsApp groups. No missed circulars. Just clarity, speed, and real-time campus context.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="glass-card feature-card reveal" data-tilt style="--delay:0ms;--icon-bg:rgba(124,58,237,0.2);--icon-fg:#c4b5fd;">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <h3>Colour-Coded Event Feed</h3>
+            <p>Spot exams in electric blue, guest lectures in crimson, club activities in violet, and campus fests in teal at a single glance.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal" data-tilt style="--delay:70ms;--icon-bg:rgba(15,118,110,0.22);--icon-fg:#5eead4;">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Anonymous Campus Chat</h3>
+            <p>Ask freely, report lost backpacks, share shuttle updates, and get quick answers from peers — zero awkward sign-ups.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal" data-tilt style="--delay:140ms;--icon-bg:rgba(157,23,77,0.22);--icon-fg:#f9a8d4;">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <h3>Multi-Campus Switching</h3>
+            <p>Hop seamlessly between JNTUH, CBIT, and St. Anne’s College with instant accent theming and campus-specific feeds.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal" data-tilt style="--delay:210ms;--icon-bg:rgba(37,99,235,0.22);--icon-fg:#93c5fd;">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>RSVP, Bookmarks &amp; .ICS</h3>
+            <p>Save important notices, confirm attendance, and export any event directly to Google or Apple Calendar as an `.ics` file.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal" data-tilt style="--delay:280ms;--icon-bg:rgba(217,119,6,0.2);--icon-fg:#fcd34d;">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Installable PWA + Offline</h3>
+            <p>Add CollegeConnect straight to your home screen for standalone app-like launches and resilient offline fallback pages.</p>
+          </article>
+
+          <article class="glass-card feature-card reveal" data-tilt style="--delay:350ms;--icon-bg:rgba(16,185,129,0.2);--icon-fg:#6ee7b7;">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Motion &amp; Accessibility First</h3>
+            <p>GPU-accelerated transforms, keyboard navigation, ARIA states, crisp contrast, and automatic `prefers-reduced-motion` support.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HOW TO INSTALL (From Screenshot) ── -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="badge">Android Sideload Guide</span>
+          <h2 class="section-title">How to install</h2>
+          <p class="section-subtitle">No Play Store — just a quick sideload. Here’s how. Tap each step to track your setup progress.</p>
+        </div>
+
+        <div class="install-grid">
+          <div class="reveal">
+            <div class="android-tabs" id="androidTabs" role="tablist" aria-label="Android version instructions">
+              <button type="button" class="tab-pill is-active" data-android="14" role="tab" aria-selected="true">Android 14 / 15</button>
+              <button type="button" class="tab-pill" data-android="12" role="tab" aria-selected="false">Android 12 / 13</button>
+              <button type="button" class="tab-pill" data-android="10" role="tab" aria-selected="false">Android 10 / 11</button>
+            </div>
+
+            <div class="steps-list" id="installSteps"></div>
+          </div>
+
+          <aside class="glass-card apk-panel reveal" style="--delay: 120ms;" data-tilt>
+            <div>
+              <span class="badge">Release Package</span>
+              <h3 style="font-size:1.35rem;font-weight:800;margin-top:12px;">CollegeConnect for Android</h3>
+              <p style="font-size:0.875rem;color:var(--text-secondary);margin-top:6px;">Lightweight direct APK build plus an instant installable Progressive Web App for iOS, Android, and desktop.</p>
+            </div>
+
+            <div class="apk-meta-grid">
+              <div class="meta-box">
+                <span>Version</span>
+                <strong>v1.0.0 (Build 104)</strong>
+              </div>
+              <div class="meta-box">
+                <span>File Size</span>
+                <strong>~60 MB</strong>
+              </div>
+              <div class="meta-box">
+                <span>Requires</span>
+                <strong>Android 9.0+</strong>
+              </div>
+              <div class="meta-box">
+                <span>Updated</span>
+                <strong>Dec 2026</strong>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-secondary);margin-bottom:6px;">
+                <span>Setup checklist progress</span>
+                <strong id="installProgressLabel">0 / 4 steps</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="installProgressFill"></div>
+              </div>
+            </div>
+
+            <div>
+              <label class="sr-only" for="shaText">SHA-256 verification hash</label>
+              <div class="checksum-box">
+                <code id="shaText">SHA256: REPLACE_WITH_REAL_RELEASE_HASH</code>
+                <button type="button" class="btn btn--ghost btn--sm" id="copyShaBtn" style="min-height:28px;padding:0 10px;">Copy</button>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn--primary btn--lg btn--block" data-open-apk>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="icon-bounce">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download APK</span>
+            </button>
+
+            <button type="button" class="btn btn--glass btn--block" id="installPwaBtn">
+              Install Web App (PWA)
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FAQ ── -->
+    <section class="section section--compact" id="faq">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="badge">Common Questions</span>
+          <h2 class="section-title">Frequently asked questions</h2>
+          <p class="section-subtitle">Quick answers on safety, anonymity, and adding your campus.</p>
+        </div>
+        <div class="faq-list reveal" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#top" class="brand-wordmark">
+            <span class="brand-mark" aria-hidden="true">CC</span>
+            <span>College<span class="accent">Connect</span></span>
+          </a>
+          <p>The fast, modern campus companion for events, academic notices, and anonymous peer chat across JNTUH, CBIT, and St. Anne’s College.</p>
+        </div>
+        <div class="footer-links-group">
+          <div class="footer-col">
+            <h4>Product</h4>
+            <ul>
+              <li><a href="#showcase">App Preview</a></li>
+              <li><a href="#explorer">Live Web Explorer</a></li>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#install">Install APK</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Actions</h4>
+            <ul>
+              <li><button type="button" id="footerSearchBtn">Quick Search (⌘K)</button></li>
+              <li><button type="button" data-open-apk>Android Release</button></li>
+              <li><button type="button" id="resetDemoBtn">Reset Local Data</button></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 CollegeConnect. Built for campus communities.</span>
+        <span class="mono">HTML5 · CSS3 · Vanilla JS · PWA</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── MOBILE GLASSMORPHIC BOTTOM NAV ── -->
+  <nav class="bottom-nav" aria-label="Mobile bottom navigation">
+    <a href="#top" class="bottom-nav__item is-active" data-bottom-nav>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#showcase" class="bottom-nav__item" data-bottom-nav>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      <span>Preview</span>
+    </a>
+    <a href="#explorer" class="bottom-nav__item" data-bottom-nav>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Campus</span>
+    </a>
+    <a href="#chat-panel" class="bottom-nav__item" data-bottom-nav>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chat</span>
+    </a>
+    <a href="#install" class="bottom-nav__item" data-bottom-nav>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Install</span>
+    </a>
+  </nav>
+
+  <!-- ── MOBILE DRAWER ── -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="nav-drawer" id="mobileDrawer" aria-label="Mobile menu" aria-hidden="true">
+    <div class="drawer-header">
+      <span class="brand-wordmark">
+        <span class="brand-mark" aria-hidden="true">CC</span>
+        <span>College<span class="accent">Connect</span></span>
+      </span>
+      <button type="button" class="icon-btn" id="closeDrawerBtn" aria-label="Close menu">✕</button>
+    </div>
+    <div class="drawer-links">
+      <a href="#showcase" data-drawer-link>App Preview <span>→</span></a>
+      <a href="#explorer" data-drawer-link>Live Campus Hub <span>→</span></a>
+      <a href="#chat-panel" data-drawer-link>Anonymous Chat <span>→</span></a>
+      <a href="#features" data-drawer-link>Features <span>→</span></a>
+      <a href="#install" data-drawer-link>How to Install <span>→</span></a>
+      <a href="#faq" data-drawer-link>FAQ <span>→</span></a>
+      <button type="button" id="drawerSearchBtn">Quick Search <span>⌘K</span></button>
+    </div>
+    <div class="drawer-footer">
+      <button type="button" class="btn btn--glass btn--block" id="drawerAuthBtn">Sign in / Account</button>
+      <button type="button" class="btn btn--primary btn--block" data-open-apk>Download APK</button>
+      <button type="button" class="btn btn--glass btn--block" id="drawerMotionBtn">Toggle Reduced Motion</button>
+    </div>
+  </aside>
+
+  <!-- ── MODAL: POST EVENT ── -->
+  <div class="modal-backdrop" id="postEventModal" role="dialog" aria-modal="true" aria-labelledby="postEventTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <h3 id="postEventTitle">Post campus event</h3>
+          <p>Share an upcoming event, notice, or club meetup directly to the feed.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <form id="postEventForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="evTitle">Event Title *</label>
+          <input type="text" id="evTitle" class="input" placeholder="e.g., AI & Robotics Workshop" maxlength="80" required />
+          <div class="field-error" id="evTitleErr"></div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="evCampus">Campus *</label>
+            <select id="evCampus" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="evCategory">Category *</label>
+            <select id="evCategory" class="select">
+              <option value="club">Club Activity</option>
+              <option value="exam">Academic Notice / Exam</option>
+              <option value="lecture">Guest Lecture</option>
+              <option value="career">Career Fair</option>
+              <option value="fest">Campus Fest</option>
+              <option value="lost">Lost &amp; Found</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="evDate">Date &amp; Time *</label>
+            <input type="datetime-local" id="evDate" class="input" required />
+            <div class="field-error" id="evDateErr"></div>
+          </div>
+          <div class="field">
+            <label for="evVenue">Venue *</label>
+            <input type="text" id="evVenue" class="input" placeholder="e.g., Seminar Hall B" maxlength="60" required />
+            <div class="field-error" id="evVenueErr"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="evDesc">Description *</label>
+          <textarea id="evDesc" class="textarea" placeholder="Add key details students should know…" maxlength="280" required></textarea>
+          <div class="field-error" id="evDescErr"></div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+          <button type="button" class="btn btn--glass" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn--primary">Publish Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL: EVENT DETAIL ── -->
+  <div class="modal-backdrop" id="eventDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div id="eventDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: DOWNLOAD APK / RELEASE ── -->
+  <div class="modal-backdrop" id="apkModal" role="dialog" aria-modal="true" aria-labelledby="apkModalTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div>
+          <h3 id="apkModalTitle">Download CollegeConnect APK</h3>
+          <p>Direct Android sideload package (~60 MB · Android 9.0+)</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Close modal">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="meta-box" style="border-color:rgba(124,107,245,0.35);background:rgba(124,107,245,0.1);">
+          <span>Deployment Note</span>
+          <strong style="font-weight:500;color:var(--text-primary);margin-top:6px;line-height:1.5;">
+            This starter bundle does not include a signed binary `.apk`. To enable one-tap APK downloads, drop your compiled release file at <code class="mono">./downloads/college-connect.apk</code> and update the SHA-256 hash in <code class="mono">js/data.js</code>.
+          </strong>
+        </div>
+        <div class="apk-meta-grid">
+          <div class="meta-box"><span>Target Path</span><strong class="mono" style="font-size:0.78rem;">downloads/college-connect.apk</strong></div>
+          <div class="meta-box"><span>Package Type</span><strong>Signed Android APK</strong></div>
+        </div>
+        <button type="button" class="btn btn--primary btn--block" id="tryDownloadApkBtn">Check &amp; Download APK</button>
+        <button type="button" class="btn btn--glass btn--block" id="apkModalPwaBtn">Install Instant Web App (PWA) Instead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MODAL: GLOBAL COMMAND SEARCH (⌘K) ── -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header" style="margin-bottom:12px;">
+        <div>
+          <h3 id="searchModalTitle">Quick Search</h3>
+          <p>Jump to any college, event, anonymous chat message, or section.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Close search">✕</button>
+      </div>
+      <input type="search" id="cmdSearchInput" class="input" placeholder="Search JNTUH, IEEE, Virasa, exam, backpack…" autocomplete="off" />
+      <div class="cmd-results" id="cmdResults"></div>
+    </div>
+  </div>
+
+  <!-- ── PWA INSTALL PROMPT BANNER ── -->
+  <div class="pwa-banner" id="pwaBanner" role="dialog" aria-label="Install CollegeConnect app">
+    <span class="brand-mark" aria-hidden="true">CC</span>
+    <div style="flex:1;min-width:0;">
+      <strong style="display:block;font-size:0.9rem;">Install CollegeConnect</strong>
+      <span style="display:block;font-size:0.75rem;color:var(--text-secondary);">App-like launch &amp; offline support</span>
+    </div>
+    <button type="button" class="btn btn--primary btn--sm" id="pwaBannerInstall">Install</button>
+    <button type="button" class="icon-btn" id="pwaBannerClose" aria-label="Dismiss install banner" style="width:32px;height:32px;">✕</button>
+  </div>
+
+  <!-- ── MODAL: SIGN IN / CREATE ACCOUNT / GOOGLE OAUTH ── -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div id="authSignedOutView">
+        <div class="modal-header">
+          <div>
+            <h3 id="authModalTitle">Welcome to CollegeConnect</h3>
+            <p>Save your campus, events, and chats with your account.</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close account modal">✕</button>
+        </div>
+
+        <div class="auth-mode-banner" id="authModeBanner">
+          <strong>Local Preview Mode:</strong> Accounts are hashed (salted SHA-256) in this browser. Connect free Supabase in <code class="mono">js/config.js</code> for live cloud auth &amp; Google Login (see <code class="mono">SETUP_GUIDE.md</code>).
+        </div>
+
+        <button type="button" class="google-btn" id="googleSignInBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.27a12 12 0 0 0 0 10.8l4.01-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.6l4.01 3.1C6.23 6.86 8.88 4.75 12 4.75z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <div class="auth-divider">or continue with username &amp; password</div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-active" id="tabSignIn" data-auth-tab="signin" role="tab" aria-selected="true">Log in</button>
+          <button type="button" class="auth-tab" id="tabSignUp" data-auth-tab="signup" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <form id="signInForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="loginId">Username or Email</label>
+            <input type="text" id="loginId" class="input" placeholder="e.g., armaan_jntuh or you@college.edu" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="loginPw">Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="loginPw" class="input" placeholder="Enter your password" autocomplete="current-password" style="padding-right:62px;" required />
+              <button type="button" class="pw-toggle" data-toggle-pw="loginPw">Show</button>
+            </div>
+          </div>
+          <div class="field-error" id="signInErr"></div>
+          <button type="submit" class="btn btn--primary btn--block" id="signInSubmitBtn">Log in</button>
+        </form>
+
+        <form id="signUpForm" class="form-grid" style="display:none;" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="regUsername">Username *</label>
+              <input type="text" id="regUsername" class="input" placeholder="e.g., priya_cbit" maxlength="24" autocomplete="username" required />
+            </div>
+            <div class="field">
+              <label for="regEmail">Email *</label>
+              <input type="email" id="regEmail" class="input" placeholder="you@email.com" autocomplete="email" required />
+            </div>
+          </div>
+          <div class="field">
+            <label for="regCampus">Your Hyderabad College *</label>
+            <select id="regCampus" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="regPw">Password * (min 6 characters)</label>
+            <div class="pw-wrap">
+              <input type="password" id="regPw" class="input" placeholder="Create a strong password" autocomplete="new-password" style="padding-right:62px;" required />
+              <button type="button" class="pw-toggle" data-toggle-pw="regPw">Show</button>
+            </div>
+            <div class="pw-strength" aria-hidden="true"><span id="pwStrengthBar"></span></div>
+          </div>
+          <div class="field-error" id="signUpErr"></div>
+          <button type="submit" class="btn btn--primary btn--block" id="signUpSubmitBtn">Create free account</button>
+        </form>
+      </div>
+
+      <div id="authSignedInView" style="display:none;">
+        <div class="modal-header">
+          <div>
+            <h3>Your account</h3>
+            <p id="profileModeLabel">Synced via CollegeConnect</p>
+          </div>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Close account modal">✕</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:rgba(255,255,255,0.045);border:1px solid var(--glass-border);margin-bottom:16px;">
+          <div class="auth-avatar" id="profileAvatar" style="width:52px;height:52px;font-size:1.15rem;"></div>
+          <div style="min-width:0;">
+            <strong id="profileUsername" style="display:block;font-size:1.05rem;">@student</strong>
+            <span id="profileEmail" style="display:block;font-size:0.8rem;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;"></span>
+            <span id="profileCampus" class="badge" style="margin-top:6px;padding:3px 10px;">JNTUH</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn btn--glass" data-close-modal style="flex:1;">Done</button>
+          <button type="button" class="btn btn--primary" id="signOutBtn" style="flex:1;background:linear-gradient(135deg,#ef4444,#b91c1c);">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOAST NOTIFICATIONS ── -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Modular Vanilla JS (zero build step required) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/data.js"></script>
+  <script src="./js/store.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/motion.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/pwa.js"></script>
+</body>
+</html>

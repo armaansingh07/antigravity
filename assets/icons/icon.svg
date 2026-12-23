@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CollegeConnect icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b7cff"/>
+      <stop offset="52%" stop-color="#5b4be0"/>
+      <stop offset="100%" stop-color="#241a66"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#c4b5fd" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="170" fill="none" stroke="url(#ring)" stroke-width="18"/>
+  <text x="256" y="294" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="168" font-weight="800" fill="#ffffff" letter-spacing="-8">CC</text>
+  <circle cx="386" cy="126" r="24" fill="#34d399"/>
+</svg>

@@ -1,0 +1,49 @@
+{
+  "name": "CollegeConnect — Campus Events & Chat",
+  "short_name": "CollegeConnect",
+  "description": "Discover campus events, colour-coded academic notices, and join anonymous campus chat across JNTUH, CBIT, and St. Anne's College.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070612",
+  "theme_color": "#7c6bf5",
+  "categories": ["education", "social", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Campus Hub",
+      "short_name": "Campus",
+      "url": "./index.html#explorer"
+    },
+    {
+      "name": "Anonymous Chat",
+      "short_name": "Chat",
+      "url": "./index.html#chat-panel"
+    },
+    {
+      "name": "Install Android APK",
+      "short_name": "Install",
+      "url": "./index.html#install"
+    }
+  ]
+}

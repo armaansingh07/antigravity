@@ -1,0 +1,13 @@
+{
+  "appId": "com.collegeconnect.hyderabad",
+  "appName": "CollegeConnect",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#070612",
+    "allowMixedContent": false
+  }
+}
