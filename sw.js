@@ -3,7 +3,7 @@
    Never caches sensitive auth data or external API credentials.
    ========================================================================== */
 
-const CACHE_NAME = 'collegeconnect-v1.1.0';
+const CACHE_NAME = 'collegeconnect-v1.2.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -23,6 +23,7 @@ const APP_SHELL = [
   './js/data.js',
   './js/store.js',
   './js/auth.js',
+  './js/notifications.js',
   './js/motion.js',
   './js/ui.js',
   './js/app.js',
@@ -77,6 +78,16 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached);
       return cached || networkFetch;
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      if (clients.length) return clients[0].focus();
+      return self.clients.openWindow('./index.html');
     })
   );
 });

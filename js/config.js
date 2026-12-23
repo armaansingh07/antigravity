@@ -1,13 +1,10 @@
 /* ==========================================================================
-   CollegeConnect — Free Public Backend Configuration (Supabase)
+   CollegeConnect — Public Supabase Configuration
    --------------------------------------------------------------------------
-   1. Create a FREE project at https://supabase.com (no credit card needed).
-   2. Open Settings → API and paste your Project URL & "anon public" key below.
-      (NEVER paste your "service_role" secret key in frontend code!)
-   3. Run supabase/schema.sql once in the Supabase SQL Editor.
-   4. Enable Google under Authentication → Providers → Google for 1-click login.
-
-   Leave the placeholders as-is to run in Local Preview Mode (browser-only).
+   • supabaseUrl and supabaseAnonKey are Supabase's PUBLIC frontend keys.
+   • Security is enforced strictly on Supabase via Row Level Security (RLS)
+     in supabase/schema.sql and supabase/schema_v2.sql.
+   • NEVER place your "service_role" secret key or Google Client Secret here.
    ========================================================================== */
 
 window.CC_CONFIG = {

@@ -19,6 +19,7 @@
 
   let client = null;
   let currentUser = null;
+  let isAdmin = false;
   const listeners = new Set();
 
   function isCloudConfigured() {
@@ -33,8 +34,23 @@
 
   function emit() {
     listeners.forEach((fn) => {
-      try { fn(currentUser, isCloudReady()); } catch { /* noop */ }
+      try { fn(currentUser, isCloudReady(), isAdmin); } catch { /* noop */ }
     });
+  }
+
+  async function checkSuperAdmin() {
+    if (!client || !currentUser) {
+      isAdmin = false;
+      return false;
+    }
+    try {
+      const { data, error } = await client.rpc('is_super_admin');
+      isAdmin = !error && data === true;
+    } catch {
+      isAdmin = false;
+    }
+    if (currentUser) currentUser.isAdmin = isAdmin;
+    return isAdmin;
   }
 
   function isCloudReady() {
@@ -142,6 +158,7 @@
             .eq('id', session.user.id)
             .maybeSingle();
           currentUser = normalizeSupabaseUser(session.user, profile);
+          await checkSuperAdmin();
         }
 
         client.auth.onAuthStateChange(async (_event, session) => {
@@ -152,8 +169,10 @@
               .eq('id', session.user.id)
               .maybeSingle();
             currentUser = normalizeSupabaseUser(session.user, profile);
+            await checkSuperAdmin();
           } else {
             currentUser = null;
+            isAdmin = false;
           }
           emit();
         });
@@ -318,10 +337,37 @@
     if (client) {
       await client.auth.signOut();
       currentUser = null;
+      isAdmin = false;
       emit();
       return;
     }
+    isAdmin = false;
     setLocalSession(null);
+  }
+
+  async function uploadEventImage(file) {
+    if (!file) return null;
+    if (!/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) {
+      throw new Error('Please choose a PNG, JPG, WebP, or GIF image.');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Image must be 5 MB or smaller.');
+    }
+    if (!client) throw new Error('Supabase cloud connection is required to upload images.');
+    if (!isAdmin) throw new Error('Only Super Admins can upload event cover images.');
+
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const filePath = `events/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+    const { error } = await client.storage.from('event-images').upload(filePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type
+    });
+    if (error) throw error;
+
+    const { data } = client.storage.from('event-images').getPublicUrl(filePath);
+    return data?.publicUrl || null;
   }
 
   async function syncEventToCloud(ev) {
@@ -337,11 +383,76 @@
         venue: ev.venue,
         description: ev.description,
         organizer: ev.organizer,
+        image_url: ev.imageUrl || null,
+        is_official: Boolean(ev.isOfficial && isAdmin),
         author_id: currentUser.id
       });
       return !error;
     } catch {
       return false;
+    }
+  }
+
+  async function deleteEventInCloud(id) {
+    if (!client || !isAdmin) return false;
+    const { error } = await client.from('events').delete().eq('id', id);
+    return !error;
+  }
+
+  async function toggleOfficialEvent(id, value) {
+    if (!client || !isAdmin) return false;
+    const { error } = await client.from('events').update({ is_official: Boolean(value) }).eq('id', id);
+    return !error;
+  }
+
+  async function deleteMessageInCloud(id) {
+    if (!client) return false;
+    const { error } = await client.from('chat_messages').delete().eq('id', id);
+    return !error;
+  }
+
+  async function fetchNotifications() {
+    if (!client) return [];
+    try {
+      const { data } = await client
+        .from('notifications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(30);
+      return data || [];
+    } catch {
+      return [];
+    }
+  }
+
+  async function sendNotification({ campusId, title, body, priority }) {
+    if (!client) throw new Error('Connect Supabase first to send live notifications.');
+    if (!isAdmin) throw new Error('Only Super Admins can broadcast notifications.');
+    const payload = {
+      id: `notif-${Date.now()}`,
+      campus_id: campusId || 'all',
+      title: title.trim(),
+      body: body.trim(),
+      priority: priority || 'normal',
+      sent_by: `@${currentUser?.username || 'admin'}`,
+      author_id: currentUser?.id || null
+    };
+    const { data, error } = await client.from('notifications').insert(payload).select().single();
+    if (error) throw error;
+    return data;
+  }
+
+  function subscribeNotifications(onInsert) {
+    if (!client) return null;
+    try {
+      return client
+        .channel('cc-notifications')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, (payload) => {
+          if (payload?.new) onInsert(payload.new);
+        })
+        .subscribe();
+    } catch {
+      return null;
     }
   }
 
@@ -382,14 +493,22 @@
     signInWithGoogle,
     signOut,
     getUser: () => currentUser,
+    isAdmin: () => isAdmin,
     isCloudConfigured,
     isCloudReady,
     onChange(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
+    uploadEventImage,
     syncEventToCloud,
+    deleteEventInCloud,
+    toggleOfficialEvent,
     syncMessageToCloud,
-    fetchCloudFeed
+    deleteMessageInCloud,
+    fetchCloudFeed,
+    fetchNotifications,
+    sendNotification,
+    subscribeNotifications
   };
 })();

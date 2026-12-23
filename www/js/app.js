@@ -11,6 +11,8 @@
   let collegeTypeFilter = 'all';
   let collegeSearchQuery = '';
   let collegesExpanded = false;
+  let pendingImageFile = null;
+  let adminTab = 'events';
 
   function getCampus(id) {
     return data.colleges.find((c) => c.id === id) || data.colleges[0];
@@ -52,6 +54,10 @@
       const sel = document.getElementById(id);
       if (sel) sel.innerHTML = options;
     });
+    const notifTarget = document.getElementById('notifTarget');
+    if (notifTarget) {
+      notifTarget.innerHTML = `<option value="all">All 54 Hyderabad Colleges</option>${options}`;
+    }
   }
 
   function renderCollegeTypeChips() {
@@ -254,8 +260,12 @@
                  tabindex="0"
                  role="button"
                  aria-label="Open details for ${escapeHtml(ev.title)}">
+          ${ev.imageUrl ? `<img class="event-cover" src="${escapeHtml(ev.imageUrl)}" alt="${escapeHtml(ev.title)}" loading="lazy" />` : ''}
           <div class="event-card-top">
-            <span class="event-cat">${escapeHtml(ev.categoryLabel)}</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="event-cat">${escapeHtml(ev.categoryLabel)}</span>
+              ${ev.isOfficial ? `<span class="official-pill">★ Official</span>` : ''}
+            </div>
             ${ev.live ? `<span class="event-live-pill"><span class="pulse-dot" style="width:6px;height:6px;"></span> Happening now</span>` : `<span style="font-size:0.72rem;opacity:0.86;">${escapeHtml(getCampus(ev.campusId).shortName)}</span>`}
           </div>
           <h4>${escapeHtml(ev.title)}</h4>
@@ -365,6 +375,7 @@
         <button type="button" class="icon-btn" data-close-modal aria-label="Close details">✕</button>
       </div>
       <div style="display:grid;gap:14px;">
+        ${ev.imageUrl ? `<img src="${escapeHtml(ev.imageUrl)}" alt="${escapeHtml(ev.title)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--glass-border-strong);" />` : ''}
         <div class="apk-meta-grid">
           <div class="meta-box"><span>When</span><strong>${escapeHtml(formatDate(ev.date))}</strong></div>
           <div class="meta-box"><span>Where</span><strong>${escapeHtml(ev.venue)}</strong></div>
@@ -648,7 +659,7 @@
       openModal('postEventModal');
     });
 
-    document.getElementById('postEventForm')?.addEventListener('submit', (e) => {
+    document.getElementById('postEventForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = document.getElementById('evTitle').value.trim();
       const campusId = document.getElementById('evCampus').value;
@@ -668,7 +679,32 @@
 
       if (title.length < 3 || !date || venue.length < 2 || desc.length < 10) return;
 
-    const user = auth?.getUser();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Publishing…';
+      }
+
+      let imageUrl = null;
+      if (pendingImageFile) {
+        try {
+          if (auth?.isCloudReady() && auth?.isAdmin()) {
+            imageUrl = await auth.uploadEventImage(pendingImageFile);
+          } else {
+            toast('Only verified Super Admins can upload event images to cloud storage.', 'warning');
+          }
+        } catch (err) {
+          toast(`Image upload failed: ${err.message}`, 'danger');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Publish Event';
+          }
+          return;
+        }
+      }
+
+      const user = auth?.getUser();
+      const isOfficial = Boolean(auth?.isAdmin() && document.getElementById('evOfficialCheck')?.checked);
       const catObj = data.categories.find((c) => c.id === category);
       const newEv = {
         id: `ev-user-${Date.now()}`,
@@ -679,6 +715,8 @@
         date,
         venue,
         description: desc,
+        imageUrl,
+        isOfficial,
         live: true,
         likes: 1,
         rsvps: 1,
@@ -687,6 +725,12 @@
 
       store.addEvent(newEv);
       auth?.syncEventToCloud(newEv);
+      pendingImageFile = null;
+      document.getElementById('evImagePreview')?.classList.remove('is-visible');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Publish Event';
+      }
       store.update({ campusId, category: 'all', showSavedOnly: false });
       applyCampusTheme(getCampus(campusId));
       renderCollegeSwitcher();
@@ -858,13 +902,167 @@
     };
     document.getElementById('chatAnonToggle')?.addEventListener('change', updateChatSenderLabel);
 
+    // Event cover image picker (Super Admin only upload)
+    document.getElementById('evImageInput')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!auth?.isAdmin()) {
+        toast('Image uploads are restricted to Super Admins.', 'warning');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast('Please choose an image under 5 MB.', 'warning');
+        e.target.value = '';
+        return;
+      }
+      pendingImageFile = file;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('evPreviewImg').src = reader.result;
+        document.getElementById('evImagePreview').classList.add('is-visible');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('evRemoveImgBtn')?.addEventListener('click', () => {
+      pendingImageFile = null;
+      document.getElementById('evImageInput').value = '';
+      document.getElementById('evImagePreview').classList.remove('is-visible');
+    });
+
+    // Super Admin Dashboard rendering & moderation
+    const renderAdminDashboard = () => {
+      const st = store.get();
+      document.getElementById('adminStatEvents').textContent = String(st.events.length);
+      document.getElementById('adminStatChats').textContent = String(st.messages.length);
+      document.getElementById('adminStatColleges').textContent = String(data.colleges.length);
+
+      const list = document.getElementById('adminModList');
+      if (!list) return;
+
+      if (adminTab === 'events') {
+        list.innerHTML = st.events
+          .map(
+            (ev) => `
+            <div class="admin-mod-row">
+              <div>
+                <strong>${ev.isOfficial ? '★ ' : ''}${escapeHtml(ev.title)}</strong>
+                <span>${escapeHtml(getCampus(ev.campusId).shortName)} · ${escapeHtml(ev.organizer || 'Community')}</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" class="btn btn--glass btn--sm" data-admin-official="${escapeHtml(ev.id)}">${ev.isOfficial ? 'Unpin' : '★ Pin'}</button>
+                <button type="button" class="btn btn--sm" style="background:rgba(239,68,68,0.22);color:#fecaca;border:1px solid rgba(239,68,68,0.45);" data-admin-del-ev="${escapeHtml(ev.id)}">Delete</button>
+              </div>
+            </div>`
+          )
+          .join('');
+
+        list.querySelectorAll('[data-admin-official]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-admin-official');
+            const evs = store.get().events.map((e) => (e.id === id ? { ...e, isOfficial: !e.isOfficial } : e));
+            const target = evs.find((e) => e.id === id);
+            store.update({ events: evs });
+            await auth?.toggleOfficialEvent(id, target?.isOfficial);
+            renderEvents();
+            renderAdminDashboard();
+          });
+        });
+
+        list.querySelectorAll('[data-admin-del-ev]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-admin-del-ev');
+            await auth?.deleteEventInCloud(id);
+            store.update({ events: store.get().events.filter((e) => e.id !== id) });
+            renderEvents();
+            renderAdminDashboard();
+            toast('Event deleted by Super Admin', 'info');
+          });
+        });
+      } else {
+        list.innerHTML = st.messages
+          .map(
+            (m) => `
+            <div class="admin-mod-row">
+              <div>
+                <strong>${escapeHtml(m.text.slice(0, 72))}${m.text.length > 72 ? '…' : ''}</strong>
+                <span>${escapeHtml(getCampus(m.campusId).shortName)} · ${escapeHtml(m.author)}</span>
+              </div>
+              <button type="button" class="btn btn--sm" style="background:rgba(239,68,68,0.22);color:#fecaca;border:1px solid rgba(239,68,68,0.45);flex-shrink:0;" data-admin-del-msg="${escapeHtml(m.id)}">Delete</button>
+            </div>`
+          )
+          .join('');
+
+        list.querySelectorAll('[data-admin-del-msg]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-admin-del-msg');
+            await auth?.deleteMessageInCloud(id);
+            store.deleteMessage(id);
+            renderChat();
+            renderAdminDashboard();
+            toast('Message removed by Super Admin', 'info');
+          });
+        });
+      }
+    };
+
+    document.getElementById('openAdminBtn')?.addEventListener('click', () => {
+      if (!auth?.isAdmin()) {
+        toast('Super Admin access required.', 'warning');
+        return;
+      }
+      renderAdminDashboard();
+      openModal('adminModal');
+    });
+
+    document.querySelectorAll('[data-admin-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        adminTab = tab.getAttribute('data-admin-tab');
+        document.querySelectorAll('[data-admin-tab]').forEach((t) => t.classList.toggle('is-active', t === tab));
+        renderAdminDashboard();
+      });
+    });
+
+    document.getElementById('adminNotifForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!auth?.isAdmin()) return;
+      const btn = document.getElementById('sendNotifBtn');
+      const title = document.getElementById('notifTitle').value.trim();
+      const body = document.getElementById('notifBody').value.trim();
+      const campusId = document.getElementById('notifTarget').value;
+      const priority = document.getElementById('notifPriority').value;
+      if (!title || !body) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        const sent = await auth.sendNotification({ campusId, title, body, priority });
+        window.CC_NOTIFS?.receive(sent, true);
+        e.target.reset();
+        toast('Push notification broadcast to all users!', 'success');
+      } catch (err) {
+        toast(err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Broadcast Alert';
+      }
+    });
+
     // Auth Modal & UI bindings
-    const renderAuthUI = (user, cloudReady) => {
+    const renderAuthUI = (user, cloudReady, isAdmin) => {
       const navAvatar = document.getElementById('navAuthAvatar');
       const navLabel = document.getElementById('navAuthLabel');
+      const adminBtn = document.getElementById('openAdminBtn');
+      const officialRow = document.getElementById('evOfficialRow');
+      const evImgField = document.getElementById('evImageField');
       const signedOut = document.getElementById('authSignedOutView');
       const signedIn = document.getElementById('authSignedInView');
       const banner = document.getElementById('authModeBanner');
+
+      if (adminBtn) adminBtn.classList.toggle('is-visible', Boolean(isAdmin));
+      if (officialRow) officialRow.style.display = isAdmin ? 'flex' : 'none';
+      if (evImgField) evImgField.style.display = isAdmin ? 'block' : 'none';
 
       if (banner) {
         banner.classList.toggle('auth-mode-banner--cloud', cloudReady);
@@ -1027,8 +1225,9 @@
       closeModal();
     });
 
-    auth?.onChange(async (user, cloudReady) => {
-      renderAuthUI(user, cloudReady);
+    auth?.onChange(async (user, cloudReady, isAdmin) => {
+      renderAuthUI(user, cloudReady, isAdmin);
+      window.CC_NOTIFS?.refreshFromCloud();
       if (cloudReady) {
         const remote = await auth.fetchCloudFeed();
         if (remote) {
@@ -1046,6 +1245,8 @@
                 date: e.event_date,
                 venue: e.venue,
                 description: e.description,
+                imageUrl: e.image_url || null,
+                isOfficial: Boolean(e.is_official),
                 organizer: e.organizer || 'Student Submission',
                 live: true,
                 likes: e.likes || 0,
@@ -1099,6 +1300,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     window.CC_UI.init();
+    window.CC_NOTIFS?.init();
     window.CC_APP.init();
     window.CC_MOTION.init();
   });
